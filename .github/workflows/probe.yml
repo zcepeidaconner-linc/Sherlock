@@ -1,0 +1,33 @@
+# The daily probe of the live project (spec section 2). With only public values
+# it fails if the anonymous role can read a table, if GraphQL answers, or if a
+# sign-up is accepted: dashboard settings no test in the repository can see.
+# It is on once the repository variables VITE_SUPABASE_URL and
+# VITE_SUPABASE_PUBLISHABLE_KEY are set (deploy/README.md).
+name: Probe
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Probe the live project
+        env:
+          PROBE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          PROBE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$PROBE_SUPABASE_URL" ] || [ -z "$PROBE_PUBLISHABLE_KEY" ]; then
+            echo "::warning::The probe is off: set the repository variables VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (deploy/README.md)."
+            exit 0
+          fi
+          python3 tools/probe.py

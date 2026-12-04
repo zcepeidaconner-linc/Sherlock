@@ -1,0 +1,100 @@
+# Supabase settings for Sherlock, kept in git (spec section 2,
+# "Project settings as code"). The local stack reads this file. In production,
+# `supabase config push` applies the [api] and [auth] parts (a person runs it
+# when they change), and Supabase's GitHub integration creates the buckets and
+# applies the migrations.
+project_id = "sherlock"
+
+[api]
+enabled = true
+port = 54411
+# Only `api` is exposed. `public` is not, and GraphQL's extension is dropped by
+# the first migration.
+schemas = ["api"]
+extra_search_path = ["extensions"]
+max_rows = 1000
+
+[db]
+port = 54412
+shadow_port = 54410
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54419
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+# Local only: the hosted project never runs seed files.
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = true
+port = 54413
+
+[local_smtp]
+enabled = true
+port = 54414
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
+
+# Private: files are read through 60-second signed links. Its rules are in
+# supabase/migrations/20261012000100_storage.sql.
+[storage.buckets.files]
+public = false
+file_size_limit = "10MiB"
+allowed_mime_types = ["application/pdf", "image/png", "image/jpeg", "text/plain", "text/csv"]
+
+[auth]
+enabled = true
+site_url = "https://sherlock.linchousing.app"
+additional_redirect_urls = ["https://sherlock.linchousing.app"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+# No sign-up: an administrator creates every account (README.md, "Accounts").
+enable_signup = false
+enable_anonymous_sign_ins = false
+enable_manual_linking = false
+minimum_password_length = 12
+password_requirements = "lower_upper_letters_digits"
+
+[auth.email]
+# Must stay true: false switches off signing in with email, not just signing
+# up. Sign-ups are already off above.
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+secure_password_change = true
+
+[auth.sms]
+enable_signup = false
+
+[auth.mfa]
+max_enrolled_factors = 10
+
+# Authenticator-app codes. Whether a member must pass MFA is app.membership's
+# mfa_required, which app.is_member() reads.
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# Refuses an account whose email domain is not allowed when it signs up.
+# Accounts an administrator creates skip it; app.is_member() refuses them.
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/app/before_user_created"
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

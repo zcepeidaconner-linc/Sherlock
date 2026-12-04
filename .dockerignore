@@ -1,0 +1,14 @@
+# The build context is the repository's root, and the image copies only named
+# paths (deploy/Dockerfile). Everything else stays out of the context, so no
+# .env, .git, virtualenv or node_modules can reach the build.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!server/
+!web/
+web/node_modules
+web/dist
+**/__pycache__
+**/*.py[co]
+**/.env*

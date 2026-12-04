@@ -1,0 +1,36 @@
+# Weekly updates for everything pinned (spec section 6): Python's packages
+# (uv.lock), the front end's (web/package-lock.json), the actions the workflows
+# pin by commit, and the base images deploy/Dockerfile pins by digest. Minor and
+# patch updates come grouped, one pull request per ecosystem, and each pull
+# request runs the full CI. The audit tools the Makefile pins (pip-audit,
+# gitleaks) are updated by hand.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      front-end:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /deploy
+    schedule:
+      interval: weekly
+    groups:
+      images:
+        update-types: [minor, patch]

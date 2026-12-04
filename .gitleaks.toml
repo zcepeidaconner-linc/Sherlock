@@ -1,0 +1,7 @@
+# gitleaks (make audit) with its default rules, and one exception.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The local Supabase stack's publishable key in .env.example: the same on every machine, and public by design."
+regexes = ['''sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH''']

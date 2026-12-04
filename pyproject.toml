@@ -1,0 +1,80 @@
+# The back end: one package, `server`, with three layers (spec section 3).
+# uv.lock pins every dependency, and everything they pull in, to an exact
+# version and hash; `uv sync --locked` installs exactly that.
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13"]
+build-backend = "uv_build"
+
+[project]
+name = "server"
+version = "0.1.0"
+description = "The FastAPI back end: serves the app, checks every request, does the server-only work."
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.143",
+    "uvicorn[standard]>=0.54",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.15",
+    "PyJWT[crypto]>=2.15",            # Cloudflare Access and Supabase tokens
+    "psycopg[binary,pool]>=3.3",
+    "sentry-sdk[fastapi]>=2.72,<3",   # error reporting (api/core/observability.py)
+    "httpx2>=2.13",                   # outbound requests (api/core/outbound.py), and TestClient
+]
+
+[dependency-groups]
+# Test and lint tools: installed by `uv sync`, never by the production image.
+dev = [
+    "pytest>=9.1",
+    "ruff==0.17.0",
+    "import-linter>=2.15",
+]
+
+[tool.uv]
+package = true
+
+[tool.uv.build-backend]
+module-name = "server"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+# Syntax errors and undefined names (E9, F), the security rules (S), and the
+# likely bugs (B).
+select = ["E9", "F", "S", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert, and use the local stack's well-known passwords.
+"tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+# The migration guard runs git, by name, with arguments it builds itself.
+"tools/**" = ["S101", "S603", "S607"]
+
+# The layers (spec section 3). CI runs `lint-imports` on every change.
+[tool.importlinter]
+root_package = "server"
+
+[[tool.importlinter.contracts]]
+name = "server.domain stands alone"
+type = "forbidden"
+source_modules = ["server.domain"]
+forbidden_modules = ["server.data", "server.api"]
+
+[[tool.importlinter.contracts]]
+name = "server.data stands alone"
+type = "forbidden"
+source_modules = ["server.data"]
+forbidden_modules = ["server.domain", "server.api"]
+
+[[tool.importlinter.contracts]]
+name = "a feature's routes reach the database only through its service"
+type = "forbidden"
+source_modules = ["server.api.*.router"]
+forbidden_modules = ["server.data"]
+# A route calls its service, and the service the data layer: only a direct
+# import from a router is refused.
+allow_indirect_imports = true

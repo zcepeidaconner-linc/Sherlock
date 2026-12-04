@@ -1,0 +1,3 @@
+# Supabase applies each migration once and CI refuses edits to merged ones,
+# so their bytes must not change with a checkout's line endings.
+supabase/migrations/*.sql text eol=lf

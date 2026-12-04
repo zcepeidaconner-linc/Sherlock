@@ -1,0 +1,11 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: af339d0
+_src_path: https://github.com/lcambriz/Coding-Template.git
+allowed_email_domains: linchousing.org
+app_domain: sherlock.linchousing.app
+local_port_base: 54410
+mfa_required: true
+project_name: Sherlock
+project_slug: sherlock
+with_storage: true
+with_workers: true
