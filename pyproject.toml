@@ -12,7 +12,7 @@ description = "The FastAPI back end: serves the app, checks every request, does 
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.143",
-    "uvicorn[standard]>=0.54",
+    "uvicorn[standard]>=0.55.0",
     "pydantic>=2.14",
     "pydantic-settings>=2.15",
     "PyJWT[crypto]>=2.15",            # Cloudflare Access and Supabase tokens
