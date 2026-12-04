@@ -11,22 +11,22 @@ version = "0.1.0"
 description = "The FastAPI back end: serves the app, checks every request, does the server-only work."
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi>=0.143",
+    "fastapi>=0.165.0",
     "uvicorn[standard]>=0.54",
-    "pydantic>=2.14",
-    "pydantic-settings>=2.15",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
     "PyJWT[crypto]>=2.15",            # Cloudflare Access and Supabase tokens
     "psycopg[binary,pool]>=3.3",
     "sentry-sdk[fastapi]>=2.72,<3",   # error reporting (api/core/observability.py)
-    "httpx2>=2.13",                   # outbound requests (api/core/outbound.py), and TestClient
+    "httpx2>=2.17.0",                   # outbound requests (api/core/outbound.py), and TestClient
 ]
 
 [dependency-groups]
 # Test and lint tools: installed by `uv sync`, never by the production image.
 dev = [
-    "pytest>=9.1",
-    "ruff==0.17.0",
-    "import-linter>=2.15",
+    "pytest>=9.2.0",
+    "ruff==0.17.6",
+    "import-linter>=2.17",
 ]
 
 [tool.uv]
